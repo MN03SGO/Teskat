@@ -7,6 +7,9 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 ## [Unreleased]
 
 ## [0.3.0] - 2026-12-12
+### Cambiado (incompatible) en [0.3.0]
+- La compatibilidad con las variables `CYBERMIRROR_*` y con las rutas antiguas se retirará en la 0.5.0.
+
 
 ### Cambiado (incompatible)
 
