@@ -80,7 +80,7 @@ def _pyproject():
 def test_pyproject_metadata_is_complete():
     from teskat import __version__
     project = _pyproject()["project"]
-    assert __version__ == "0.2.0"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
     assert project["dynamic"] == ["version"]
     assert _pyproject()["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "teskat.__version__"}
     assert project["description"] and project["license"] == "MIT" and project["readme"] == "README.en.md"
@@ -102,7 +102,9 @@ def test_changelog_follows_keep_a_changelog_and_documents_the_release():
     assert "Keep a Changelog" in text and "## [Unreleased]" in text
     assert re.search(rf"^## \[{re.escape(__version__)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", text, re.M)
     release = text.split(f"## [{__version__}]", 1)[1].split("\n## [", 1)[0]
-    assert "Supabase" in release and "### Eliminado" in release
+    assert release.strip()
+    mvp_break = text.split("## [0.2.0]", 1)[1].split("\n## [", 1)[0]
+    assert "Supabase" in mvp_break and "### Eliminado" in mvp_break
     assert f"[{__version__}]: https://github.com/" in text
 
 
