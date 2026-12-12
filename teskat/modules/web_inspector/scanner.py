@@ -11,11 +11,11 @@ from urllib.parse import urljoin, urlsplit, urlunsplit
 
 import httpx
 
-from cybermirror import __version__
-from cybermirror.core.checks import CheckSpec, check
-from cybermirror.core.models import CheckResult, ModuleIssue, ModuleMetadata
-from cybermirror.core.output import sanitize_text
-from cybermirror.core.scope import ScopeError, check_scope
+from teskat import __version__
+from teskat.core.checks import CheckSpec, check
+from teskat.core.models import CheckResult, ModuleIssue, ModuleMetadata
+from teskat.core.output import sanitize_text
+from teskat.core.scope import ScopeError, check_scope
 
 MODULE = "web_inspector"
 TIMEOUT = 5.0
@@ -29,7 +29,7 @@ HSTS_MAX_AGE_FLOOR = 15552000  # Lowest configurable threshold (180 days).
 CRAWL_DEFAULT_MAX_DEPTH = 2
 CRAWL_DEFAULT_MAX_REQUESTS = 10
 CRAWL_MIN_DELAY_SECONDS = 0.25
-USER_AGENT = f"CyberMirror/{__version__}"
+USER_AGENT = f"Teskat/{__version__}"
 
 HSTS_REFS = (
     "https://datatracker.ietf.org/doc/html/rfc6797",
@@ -888,7 +888,7 @@ class WebSecurityInspector:
         cert_critical_days: int = 7,
         hsts_min_max_age: int = MIN_HSTS_MAX_AGE,
     ) -> None:
-        from cybermirror.core.config import WebSettings
+        from teskat.core.config import WebSettings
         self.timeout = WebSettings(timeout_seconds=timeout).timeout_seconds
         if profile not in ("basic", "standard", "deep"):
             raise ValueError("Web profile must be basic, standard, or deep")

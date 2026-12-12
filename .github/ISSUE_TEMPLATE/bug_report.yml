@@ -5,13 +5,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        No incluyas datos reales de auditorías, nombres de host, IP, cuentas, cookies ni secretos. Usa un laboratorio o `cybermirror system --root` con archivos de prueba.
+        No incluyas datos reales de auditorías, nombres de host, IP, cuentas, cookies ni secretos. Usa un laboratorio o `teskat system --root` con archivos de prueba.
   - type: input
     id: version
     attributes:
       label: Versión
-      description: Salida de `cybermirror version`.
-      placeholder: CyberMirror 0.2.0
+      description: Salida de `teskat version`.
+      placeholder: Teskat 0.2.0
     validations:
       required: true
   - type: input
@@ -26,7 +26,7 @@ body:
     id: check
     attributes:
       label: check_id afectado
-      description: Si el problema es de una comprobación concreta (véase `cybermirror checks list`).
+      description: Si el problema es de una comprobación concreta (véase `teskat checks list`).
       placeholder: sys.network.exposed_listeners
   - type: textarea
     id: steps

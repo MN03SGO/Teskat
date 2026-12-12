@@ -6,14 +6,14 @@ import sqlite3
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.checks import check
-from cybermirror.core.comparison import compare
-from cybermirror.core.models import AuditResult, ModuleError, ModuleRun
-from cybermirror.core.scope import ScopeError, ScopeSyntaxError, check_scope
-from cybermirror.core.storage import save_run
-from cybermirror.core.suppressions import SuppressionError, load_suppressions, validate_entry
-from cybermirror.core.user_config import UserConfigError, load_user_config
+from teskat.cli.main import app
+from teskat.core.checks import check
+from teskat.core.comparison import compare
+from teskat.core.models import AuditResult, ModuleError, ModuleRun
+from teskat.core.scope import ScopeError, ScopeSyntaxError, check_scope
+from teskat.core.storage import save_run
+from teskat.core.suppressions import SuppressionError, load_suppressions, validate_entry
+from teskat.core.user_config import UserConfigError, load_user_config
 
 
 # --- Item 7: Scope ---
@@ -107,18 +107,18 @@ def test_config_precedence_and_show(monkeypatch, tmp_path):
     cfg = tmp_path / "config.toml"
     cfg.write_text('profile = "basic"\nfail_on = "high"\nwalk_max_entries = 500\n')
     cfg.chmod(0o644)
-    monkeypatch.setenv("CYBERMIRROR_CONFIG", str(cfg))
-    monkeypatch.setenv("CYBERMIRROR_FAIL_ON", "medium")
+    monkeypatch.setenv("TESKAT_CONFIG", str(cfg))
+    monkeypatch.setenv("TESKAT_FAIL_ON", "medium")
     loaded = load_user_config(cli_overrides={"profile": "deep"})
     assert loaded.values["profile"] == "deep" and loaded.sources["profile"] == "cli"
-    assert loaded.values["fail_on"] == "medium" and loaded.sources["fail_on"] == "env:CYBERMIRROR_FAIL_ON"
+    assert loaded.values["fail_on"] == "medium" and loaded.sources["fail_on"] == "env:TESKAT_FAIL_ON"
     assert loaded.values["walk_max_entries"] == 500 and loaded.sources["walk_max_entries"].startswith("config:")
     assert loaded.sources["walk_max_seconds"] == "default"
 
     res = CliRunner().invoke(app, ["config", "show"])
     assert res.exit_code == 0
     assert 'profile = "basic"' in res.stdout
-    assert "[env:CYBERMIRROR_FAIL_ON]" in res.stdout
+    assert "[env:TESKAT_FAIL_ON]" in res.stdout
 
 
 @pytest.mark.parametrize("mode", [0o620, 0o602, 0o660, 0o666])

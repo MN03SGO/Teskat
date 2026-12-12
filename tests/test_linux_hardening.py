@@ -6,8 +6,8 @@ import subprocess
 
 import pytest
 
-from cybermirror.modules.system_inspector.hardening import GRANULAR_CHECK_IDS, SYSCTL_KEYS, all_rules
-from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
+from teskat.modules.system_inspector.hardening import GRANULAR_CHECK_IDS, SYSCTL_KEYS, all_rules
+from teskat.modules.system_inspector.scanner import SystemSecurityInspector
 
 
 class Runner:
@@ -354,8 +354,8 @@ def test_walk_excludes_network_mounts(lab):
 
 
 def test_scan_metadata_is_persisted(lab, tmp_path):
-    from cybermirror.core.engine import AuditEngine
-    from cybermirror.core.storage import connect, save_run
+    from teskat.core.engine import AuditEngine
+    from teskat.core.storage import connect, save_run
 
     root, runner = lab
     inspector = SystemSecurityInspector(root=root, runner=runner, profile="basic", privileged=True)
@@ -450,7 +450,7 @@ def test_sshd_fallback_relative_algorithms_are_unknown(lab):
 def test_profile_cli_uses_standard_by_default(lab):
     import json
     from typer.testing import CliRunner
-    from cybermirror.cli.main import app
+    from teskat.cli.main import app
 
     root, _runner = lab
     cli = CliRunner()
@@ -549,7 +549,7 @@ def test_audit_permission_failure_stays_unknown(lab):
 
 
 def test_system_command_discovery_uses_execution_path(monkeypatch):
-    from cybermirror.modules.system_inspector.scanner import LocalCommandRunner, SYSTEM_PATH
+    from teskat.modules.system_inspector.scanner import LocalCommandRunner, SYSTEM_PATH
     seen = []
     monkeypatch.setattr(shutil, "which", lambda name, path: seen.append((name, path)) or "/usr/sbin/auditctl")
     assert LocalCommandRunner().which("auditctl") == "/usr/sbin/auditctl"
@@ -627,7 +627,7 @@ def test_walk_custom_exclusion_and_limit_names_root(lab):
 def test_walk_options_validate_and_exclude(lab):
     import json
     from typer.testing import CliRunner
-    from cybermirror.cli.main import app
+    from teskat.cli.main import app
 
     root, _runner = lab
     put(root, "/opt/kernel-build/unexpected", "fixture", 0o4755)
@@ -1016,9 +1016,9 @@ def test_one_result_per_offender_and_pass_summary(lab, monkeypatch, kind):
 def test_incomplete_failure_note_survives_output_and_storage(lab, monkeypatch, tmp_path):
     import json
     from contextlib import contextmanager
-    from cybermirror.core.engine import AuditEngine
-    from cybermirror.core.output import render
-    from cybermirror.core.storage import connect, save_run
+    from teskat.core.engine import AuditEngine
+    from teskat.core.output import render
+    from teskat.core.storage import connect, save_run
 
     root, runner = lab
     blocked = root / "opt/a-blocked"
@@ -1052,7 +1052,7 @@ def test_incomplete_failure_note_survives_output_and_storage(lab, monkeypatch, t
 
 def _listener_result(root, runner):
     from types import SimpleNamespace
-    from cybermirror.core.models import Severity
+    from teskat.core.models import Severity
     results = SystemSecurityInspector(root=root, runner=runner, profile="standard", privileged=True).scan("localhost")
     items = [item for item in results if item.check_id == "sys.network.exposed_listeners"]
     if len(items) == 1 and items[0].status != "fail":
@@ -1324,7 +1324,7 @@ def test_apparmor_enabled_profile_access(lab, privileged, profiles, expected):
 
 
 def _audit(root, runner, **kwargs):
-    from cybermirror.core.engine import AuditEngine
+    from teskat.core.engine import AuditEngine
     inspector = SystemSecurityInspector(root=root, runner=runner, profile="standard", privileged=True, **kwargs)
     engine = AuditEngine()
     engine.register(inspector)
@@ -1332,7 +1332,7 @@ def _audit(root, runner, **kwargs):
 
 
 def test_granular_results_cap_and_summarize_the_rest():
-    from cybermirror.modules.system_inspector.hardening import MAX_GRANULAR_RESULTS, granular_results
+    from teskat.modules.system_inspector.hardening import MAX_GRANULAR_RESULTS, granular_results
     rule = next(rule for rule in all_rules("deep") if rule.check_id == "sys.files.world_writable_directories")
     offenders = [(f"/srv/dir{number:03d}", f"/srv/dir{number:03d}", {}) for number in range(MAX_GRANULAR_RESULTS + 50)]
     offenders[-1] = (offenders[-1][0], offenders[-1][1], {"severity": "critical"})
@@ -1386,7 +1386,7 @@ def test_allowlists_match_subjects_with_globs(lab, tmp_path):
 
 def test_suppressions_match_granular_subjects_with_globs(lab):
     from datetime import date, timedelta
-    from cybermirror.core.suppressions import Suppression, partition_findings
+    from teskat.core.suppressions import Suppression, partition_findings
     root, runner = lab
     runner.ss += ('LISTEN 0 128 0.0.0.0:8080 0.0.0.0:* users:(("app",pid=8,fd=1))\n'
                   'LISTEN 0 128 0.0.0.0:9000 0.0.0.0:* users:(("app",pid=9,fd=1))\n')
@@ -1399,9 +1399,9 @@ def test_suppressions_match_granular_subjects_with_globs(lab):
 
 
 def test_granular_fingerprints_let_diff_detect_new_and_resolved_subjects(lab, tmp_path):
-    from cybermirror.core.comparison import compare
-    from cybermirror.core.models import fingerprint
-    from cybermirror.core.storage import save_run
+    from teskat.core.comparison import compare
+    from teskat.core.models import fingerprint
+    from teskat.core.storage import save_run
     root, runner = lab
     db = tmp_path / "history.db"
     base_ss = runner.ss
@@ -1426,10 +1426,10 @@ def test_granular_fingerprints_let_diff_detect_new_and_resolved_subjects(lab, tm
 
 
 def test_diff_does_not_resolve_subjects_hidden_in_overflow_summary(tmp_path):
-    from cybermirror.core.checks import check
-    from cybermirror.core.comparison import compare
-    from cybermirror.core.models import AuditResult
-    from cybermirror.core.storage import save_run
+    from teskat.core.checks import check
+    from teskat.core.comparison import compare
+    from teskat.core.models import AuditResult
+    from teskat.core.storage import save_run
     db = tmp_path / "history.db"
     ident = "sys.files.world_writable_directories"
 
@@ -1446,7 +1446,7 @@ def test_diff_does_not_resolve_subjects_hidden_in_overflow_summary(tmp_path):
 
 def test_cli_passes_config_baselines_to_the_system_inspector(monkeypatch, tmp_path):
     from typer.testing import CliRunner
-    from cybermirror.cli import main as cli_main
+    from teskat.cli import main as cli_main
     captured = {}
 
     class Recorder(SystemSecurityInspector):
@@ -1471,7 +1471,7 @@ def test_cli_passes_config_baselines_to_the_system_inspector(monkeypatch, tmp_pa
 
 def test_listener_port_ranges_from_config_and_allowlist_file(lab, tmp_path, monkeypatch):
     from typer.testing import CliRunner
-    from cybermirror.cli import main as cli_main
+    from teskat.cli import main as cli_main
     root, runner = lab
     runner.ss += ('LISTEN 0 128 0.0.0.0:1714 0.0.0.0:* users:(("kdeconnectd",pid=8,fd=1))\n'
                   'LISTEN 0 128 0.0.0.0:1764 0.0.0.0:* users:(("kdeconnectd",pid=8,fd=2))\n'

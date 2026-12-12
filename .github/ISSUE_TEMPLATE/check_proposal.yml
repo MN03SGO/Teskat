@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        CyberMirror solo añade comprobaciones pasivas o de solo lectura, sin explotación y con resultados verificables. Revisa "Cómo añadir una comprobación" en CONTRIBUTING.md.
+        Teskat solo añade comprobaciones pasivas o de solo lectura, sin explotación y con resultados verificables. Revisa "Cómo añadir una comprobación" en CONTRIBUTING.md.
   - type: input
     id: check_id
     attributes:

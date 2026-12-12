@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Regenerate the checks table in the READMEs from `cybermirror checks list --format md`.
+"""Regenerate the checks table in the READMEs from `teskat checks list --format md`.
 
 Usage: python scripts/gen_checks_doc.py [--check]
 With --check, exit 1 if a README is out of date instead of writing it.
@@ -10,7 +10,7 @@ import sys
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
-from cybermirror.modules.catalog import all_check_specs, render_checks  # noqa: E402
+from teskat.modules.catalog import all_check_specs, render_checks  # noqa: E402
 
 START = "<!-- checks:start -->"
 END = "<!-- checks:end -->"

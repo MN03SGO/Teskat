@@ -3,10 +3,10 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.comparison import compare
-from cybermirror.core.models import AuditResult, CheckResult, Finding, ModuleRun
-from cybermirror.core.storage import save_run
+from teskat.cli.main import app
+from teskat.core.comparison import compare
+from teskat.core.models import AuditResult, CheckResult, Finding, ModuleRun
+from teskat.core.storage import save_run
 
 
 def finding(check_id, module="ok", severity="low"):
@@ -63,9 +63,9 @@ def test_diff_distinguishes_missing_and_ambiguous_labels(tmp_path):
 def test_diff_text_hides_unchanged_persistent_findings_unless_all(tmp_path):
     from datetime import date, timedelta
 
-    from cybermirror.core.checks import check
-    from cybermirror.core.models import AuditResult
-    from cybermirror.core.storage import save_run
+    from teskat.core.checks import check
+    from teskat.core.models import AuditResult
+    from teskat.core.storage import save_run
 
     db = tmp_path / "history.db"
     ident = "sys.network.exposed_listeners"

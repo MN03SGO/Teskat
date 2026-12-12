@@ -7,7 +7,7 @@ import stat
 import tomllib
 from typing import Any
 
-from cybermirror.core import safe_files
+from teskat.core import legacy, safe_files
 
 VALID_PROFILES = ("basic", "standard", "deep")
 HSTS_MAX_AGE_FLOOR = 15552000
@@ -48,12 +48,12 @@ DEFAULTS: dict[str, Any] = {
 }
 
 ENV_MAP: dict[str, str] = {
-    "profile": "CYBERMIRROR_PROFILE",
-    "fail_on": "CYBERMIRROR_FAIL_ON",
-    "db": "CYBERMIRROR_DB",
-    "scope": "CYBERMIRROR_SCOPE",
-    "walk_max_entries": "CYBERMIRROR_WALK_MAX_ENTRIES",
-    "walk_max_seconds": "CYBERMIRROR_WALK_MAX_SECONDS",
+    "profile": "TESKAT_PROFILE",
+    "fail_on": "TESKAT_FAIL_ON",
+    "db": "TESKAT_DB",
+    "scope": "TESKAT_SCOPE",
+    "walk_max_entries": "TESKAT_WALK_MAX_ENTRIES",
+    "walk_max_seconds": "TESKAT_WALK_MAX_SECONDS",
 }
 
 
@@ -70,11 +70,11 @@ class LoadedConfig:
 
 
 def default_config_path() -> Path:
-    override = os.environ.get("CYBERMIRROR_CONFIG")
+    override = legacy.getenv("TESKAT_CONFIG")
     if override:
         return Path(override).expanduser()
     base = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")).expanduser()
-    return base / "cybermirror" / "config.toml"
+    return base / "teskat" / "config.toml"
 
 
 def _find_key_line(text: str, key: str) -> int | None:
@@ -182,8 +182,8 @@ def load_user_config(path: Path | None = None, cli_overrides: dict[str, Any] | N
             values[key] = _validate_value(key, raw_value, cfg_path, text)
             sources[key] = f"config:{cfg_path}"
 
-    for key, env_name in ENV_MAP.items():
-        env_val = os.environ.get(env_name)
+    for key, new_env_name in ENV_MAP.items():
+        env_val, env_name = legacy.lookup_env(new_env_name)
         if env_val is None or env_val == "":
             continue
         if key in ("profile",) and env_val not in VALID_PROFILES:

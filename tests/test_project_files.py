@@ -47,7 +47,7 @@ def test_bandit_blocks_on_medium_findings_and_pip_audit_stays_informational():
     steps = {step.get("name"): step for step in security["steps"]}
     bandit = steps["Bandit"]
     assert "continue-on-error" not in bandit
-    assert bandit["run"].startswith("bandit -c pyproject.toml -r cybermirror")
+    assert bandit["run"].startswith("bandit -c pyproject.toml -r teskat")
     assert re.search(r"(^|\s)-ll(\s|$)", bandit["run"]) and "-lll" not in bandit["run"]
     assert steps["pip-audit"]["continue-on-error"] is True and "pip-audit" in steps["pip-audit"]["run"]
 
@@ -78,13 +78,13 @@ def _pyproject():
 
 
 def test_pyproject_metadata_is_complete():
-    from cybermirror import __version__
+    from teskat import __version__
     project = _pyproject()["project"]
-    assert __version__ == "0.2.0"
+    assert re.fullmatch(r"\d+\.\d+\.\d+", __version__)
     assert project["dynamic"] == ["version"]
-    assert _pyproject()["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "cybermirror.__version__"}
+    assert _pyproject()["tool"]["setuptools"]["dynamic"]["version"] == {"attr": "teskat.__version__"}
     assert project["description"] and project["license"] == "MIT" and project["readme"] == "README.en.md"
-    assert project["scripts"] == {"cybermirror": "cybermirror.cli.main:app"}
+    assert project["scripts"] == {"teskat": "teskat.cli.main:app"}
     assert {"Homepage", "Source", "Issues", "Changelog"} <= set(project["urls"])
     assert "Topic :: Security" in project["classifiers"]
 
@@ -97,12 +97,14 @@ def test_python_classifiers_match_the_ci_matrix():
 
 
 def test_changelog_follows_keep_a_changelog_and_documents_the_release():
-    from cybermirror import __version__
+    from teskat import __version__
     text = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
     assert "Keep a Changelog" in text and "## [Unreleased]" in text
     assert re.search(rf"^## \[{re.escape(__version__)}\] - \d{{4}}-\d{{2}}-\d{{2}}$", text, re.M)
     release = text.split(f"## [{__version__}]", 1)[1].split("\n## [", 1)[0]
-    assert "Supabase" in release and "### Eliminado" in release
+    assert release.strip()
+    mvp_break = text.split("## [0.2.0]", 1)[1].split("\n## [", 1)[0]
+    assert "Supabase" in mvp_break and "### Eliminado" in mvp_break
     assert f"[{__version__}]: https://github.com/" in text
 
 
@@ -121,5 +123,5 @@ def test_issue_and_pr_templates_and_contributing_contract_exist():
 def test_runtime_does_not_depend_on_yaml():
     dependencies = _pyproject()["project"]["dependencies"]
     assert not any(dep.lower().startswith("pyyaml") for dep in dependencies)
-    for path in (ROOT / "cybermirror").rglob("*.py"):
+    for path in (ROOT / "teskat").rglob("*.py"):
         assert not re.search(r"^\s*(import yaml|from yaml)", path.read_text(encoding="utf-8"), re.M), path

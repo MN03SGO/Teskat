@@ -2,8 +2,8 @@
 import json
 import re
 
-from cybermirror import __version__
-from cybermirror.core.models import AuditResult, Severity, fingerprint
+from teskat import __version__
+from teskat.core.models import AuditResult, Severity, fingerprint
 
 _CONTROL_RE = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f]")
 _ANSI_RE = re.compile(r"\x1b(?:\[[0-?]*[ -/]*[@-~]|\][^\x07\x1b]*(?:\x07|\x1b\\)|[@-Z\\-_])")
@@ -60,7 +60,7 @@ def render(
     suppressions: list | None = None,
     show_suppressed: bool = False,
 ) -> str:
-    from cybermirror.core.suppressions import partition_findings
+    from teskat.core.suppressions import partition_findings
 
     warning = "WARNING: this is not an audit of the real system"
     unknown = [item for item in result.check_results if item.status == "unknown"]
@@ -126,7 +126,7 @@ def render(
             rules.setdefault(item.check_id, {"id": item.check_id, "shortDescription": {"text": sanitize_text(item.title)}})
             entry = {"ruleId": item.check_id, "level": levels[item.severity.value],
                      "message": {"text": sanitize_text(item.description)},
-                     "partialFingerprints": {"cybermirror/v1": fingerprint(item)},
+                     "partialFingerprints": {"teskat/v1": fingerprint(item)},
                      "properties": {"target": sanitize_text(item.target), "subject": sanitize_text(item.subject),
                                     "evidence": sanitize_text(item.evidence), "remediation": sanitize_text(item.remediation),
                                     "confidence": item.confidence, "verify": sanitize_text(item.verify),
@@ -146,7 +146,7 @@ def render(
             add_sarif_result(item, sup)
 
         payload = {"$schema": "https://json.schemastore.org/sarif-2.1.0.json", "version": "2.1.0",
-                   "runs": [{"tool": {"driver": {"name": "CyberMirror", "version": __version__,
+                   "runs": [{"tool": {"driver": {"name": "Teskat", "version": __version__,
                                                  "rules": list(rules.values())}}, "results": results}]}
         if result.test_root is not None or unknown:
             run = payload["runs"][0]
@@ -164,7 +164,7 @@ def render(
 
     if output_format == "md":
         summary_suffix = f" | {suppressed_count} suppressed" if suppressed_count else ""
-        lines = ["# CyberMirror audit", "", f"Target: `{_escape_markdown(result.target)}`{summary_suffix}", ""]
+        lines = ["# Teskat audit", "", f"Target: `{_escape_markdown(result.target)}`{summary_suffix}", ""]
         if result.test_root is not None:
             lines.extend([f"> **{warning}** (`{_escape_markdown(result.test_root)}`)", ""])
         for item in active_findings:

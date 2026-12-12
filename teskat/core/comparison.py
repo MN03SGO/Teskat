@@ -2,8 +2,8 @@
 import json
 from pathlib import Path
 
-from cybermirror.core.models import OVERFLOW_SUFFIX, normalize_target
-from cybermirror.core.storage import connect
+from teskat.core.models import OVERFLOW_SUFFIX, normalize_target
+from teskat.core.storage import connect
 
 
 def history(path: Path | None = None, target: str | None = None, limit: int = 20) -> list[dict]:

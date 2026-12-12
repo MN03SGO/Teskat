@@ -7,9 +7,9 @@ import sys
 
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.modules.catalog import all_check_specs
-from cybermirror.modules.system_inspector.hardening import all_rules
+from teskat.cli.main import app
+from teskat.modules.catalog import all_check_specs
+from teskat.modules.system_inspector.hardening import all_rules
 
 ROOT = Path(__file__).resolve().parent.parent
 SEVERITIES = ("informational", "low", "medium", "high", "critical")
@@ -30,9 +30,9 @@ def test_every_check_declares_verify_remediation_and_a_reference():
 
 def test_catalog_matches_the_checks_the_modules_can_emit():
     catalog = {spec.check_id for spec in all_check_specs()}
-    web_source = (ROOT / "cybermirror/modules/web_inspector/scanner.py").read_text(encoding="utf-8")
+    web_source = (ROOT / "teskat/modules/web_inspector/scanner.py").read_text(encoding="utf-8")
     emitted_web = set(re.findall(r'"(web\.[a-z_]+)"', web_source))
-    system_source = (ROOT / "cybermirror/modules/system_inspector/scanner.py").read_text(encoding="utf-8")
+    system_source = (ROOT / "teskat/modules/system_inspector/scanner.py").read_text(encoding="utf-8")
     emitted_system = {rule.check_id for rule in all_rules("deep")} | set(re.findall(r'"(sys\.[a-z_]+)"', system_source))
     assert catalog == emitted_web | emitted_system
 
