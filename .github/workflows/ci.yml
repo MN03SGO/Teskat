@@ -54,7 +54,7 @@ jobs:
           python -m pip install . "bandit>=1.9,<2" pip-audit
       - name: Bandit
         # Fails on any medium or higher finding; configuration lives in [tool.bandit] in pyproject.toml.
-        run: bandit -c pyproject.toml -r cybermirror scripts -ll
+        run: bandit -c pyproject.toml -r teskat scripts -ll
       - name: pip-audit
         # Informational until dependency advisories are triaged.
         continue-on-error: true

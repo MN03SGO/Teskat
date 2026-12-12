@@ -4,10 +4,10 @@ import subprocess
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.engine import AuditEngine
-from cybermirror.core.storage import connect, save_run
-from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
+from teskat.cli.main import app
+from teskat.core.engine import AuditEngine
+from teskat.core.storage import connect, save_run
+from teskat.modules.system_inspector.scanner import SystemSecurityInspector
 
 
 @pytest.fixture
@@ -54,7 +54,7 @@ def test_fake_root_and_injected_commands_are_used(fixture_root):
 def test_missing_fixture_file_and_disabled_commands_are_unknown(monkeypatch, fixture_root):
     (fixture_root / "etc" / "shadow").unlink()
     monkeypatch.setattr(subprocess, "run", lambda *args, **kwargs: pytest.fail("Host command must not execute"))
-    monkeypatch.setattr("cybermirror.modules.system_inspector.scanner.shutil.which",
+    monkeypatch.setattr("teskat.modules.system_inspector.scanner.shutil.which",
                         lambda *args: pytest.fail("Host PATH must not be inspected"))
     results = SystemSecurityInspector(root=fixture_root, privileged=True).scan("localhost")
     checks = {(item.check_id, item.subject): item for item in results}
@@ -99,7 +99,7 @@ def test_cli_root_uses_fixture_and_never_saves_host_history(monkeypatch, tmp_pat
     assert CliRunner().invoke(app, ["system", "--root", str(fixture_root), "--label", "test"]).exit_code == 2
 
 
-@pytest.mark.parametrize("root", ["/", "/nonexistent-cybermirror-fixture"])
+@pytest.mark.parametrize("root", ["/", "/nonexistent-teskat-fixture"])
 def test_cli_rejects_invalid_test_roots(root):
     result = CliRunner().invoke(app, ["system", "--root", root])
     assert result.exit_code == 2 and "root" in result.stderr

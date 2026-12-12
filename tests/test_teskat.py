@@ -7,11 +7,11 @@ import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.engine import AuditEngine
-from cybermirror.core.models import AuditResult, Finding
-from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
-from cybermirror.modules.web_inspector.scanner import WebSecurityInspector, inspect_headers, validate_url
+from teskat.cli.main import app
+from teskat.core.engine import AuditEngine
+from teskat.core.models import AuditResult, Finding
+from teskat.modules.system_inspector.scanner import SystemSecurityInspector
+from teskat.modules.web_inspector.scanner import WebSecurityInspector, inspect_headers, validate_url
 
 
 def test_finding_validation():
@@ -108,7 +108,7 @@ def test_connection_failure(monkeypatch):
         def __exit__(self, *args): pass
         def stream(self, *args, **kwargs): raise httpx.ConnectError("unreachable")
     monkeypatch.setattr(httpx, "Client", Client)
-    from cybermirror.core.models import ModuleIssue
+    from teskat.core.models import ModuleIssue
     assert any(isinstance(f, ModuleIssue) and "HTTP request failed" in f.message
                for f in WebSecurityInspector().scan("http://localhost/"))
 
@@ -136,7 +136,7 @@ def test_cli_basics():
 
 def test_tls_invalid_certificate_is_reported(monkeypatch):
     import ssl
-    from cybermirror.modules.web_inspector import scanner
+    from teskat.modules.web_inspector import scanner
     def invalid(*args, **kwargs):
         raise ssl.SSLCertVerificationError("certificate verify failed")
     monkeypatch.setattr(scanner.socket, "create_connection", invalid)
@@ -173,7 +173,7 @@ def test_https_rejects_self_signed_certificate(tmp_path):
     try:
         results = WebSecurityInspector().scan(f"https://localhost:{httpd.server_port}/")
         assert any(getattr(f, "finding", None) and f.finding.title == "TLS certificate verification failed" for f in results)
-        from cybermirror.core.models import ModuleIssue
+        from teskat.core.models import ModuleIssue
         assert any(isinstance(f, ModuleIssue) and "HTTP request failed" in f.message for f in results)
         assert not any(isinstance(f, dict) and f["title"] == "HTTP response received" for f in results)
     finally:
@@ -235,7 +235,7 @@ def test_report_rejects_incomplete_audit(tmp_path, content):
     path.write_text(content, encoding="utf-8")
     result = CliRunner().invoke(app, ["report", str(path)])
     assert result.exit_code == 3
-    assert "valid CyberMirror JSON report" in result.output
+    assert "valid Teskat JSON report" in result.output
 
 
 @pytest.mark.parametrize(("threshold", "expected"), [
@@ -253,7 +253,7 @@ def test_report_fail_on_thresholds(tmp_path, threshold, expected):
 
 
 def test_report_json_filter_and_error_precedence(tmp_path):
-    from cybermirror.core.models import ModuleError
+    from teskat.core.models import ModuleError
     original = AuditResult(target="localhost", findings=[
         Finding(module="system_inspector", check_id="test.example", subject="example", title="High result", description="Review", severity="high", target="localhost"),
         Finding(module="system_inspector", check_id="test.example", subject="example", title="Low result", description="Review", severity="low", target="localhost"),
@@ -280,7 +280,7 @@ def test_scan_threshold_still_writes_report(server, tmp_path):
 
 
 def test_system_threshold(monkeypatch):
-    from cybermirror.cli import main as cli
+    from teskat.cli import main as cli
     def scan(self, target):
         return [{"check_id": "test.unsafe", "subject": "example", "title": "Unsafe permission", "description": "Review", "severity": "high"}]
     monkeypatch.setattr(cli.SystemSecurityInspector, "scan", scan)

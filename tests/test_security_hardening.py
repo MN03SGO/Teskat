@@ -9,11 +9,11 @@ import threading
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.engine import AuditEngine
-from cybermirror.core.output import render
-from cybermirror.core.storage import connect
-from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
+from teskat.cli.main import app
+from teskat.core.engine import AuditEngine
+from teskat.core.output import render
+from teskat.core.storage import connect
+from teskat.modules.system_inspector.scanner import SystemSecurityInspector
 
 SECRET = "s3cr3t-T0KEN-value"
 
@@ -27,7 +27,7 @@ def isolated(tmp_path, monkeypatch):
     """Point every default path into tmp_path so tests never touch the real home."""
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "data"))
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "config"))
-    for name in ("CYBERMIRROR_DB", "CYBERMIRROR_CONFIG", "CYBERMIRROR_SUPPRESSIONS", "CYBERMIRROR_SCOPE"):
+    for name in ("TESKAT_DB", "TESKAT_CONFIG", "TESKAT_SUPPRESSIONS", "TESKAT_SCOPE"):
         monkeypatch.delenv(name, raising=False)
     return tmp_path
 
@@ -121,7 +121,7 @@ def test_scope_refuses_symlinks(isolated, tmp_path):
     result = CliRunner().invoke(app, ["scan", "https://example.test/", "--no-save", "--scope", str(link)])
     assert result.exit_code == 4 and "Scope file must not be a symbolic link" in result.stderr
 
-    default = isolated / "config/cybermirror/scope.txt"
+    default = isolated / "config/teskat/scope.txt"
     default.parent.mkdir(parents=True)
     default.symlink_to(real)
     result = CliRunner().invoke(app, ["scan", "https://example.test/", "--no-save"])
@@ -160,7 +160,7 @@ def test_database_is_always_0600_in_a_0700_directory(isolated):
         db.close()
     finally:
         os.umask(previous)
-    path = isolated / "data/cybermirror/cybermirror.db"
+    path = isolated / "data/teskat/teskat.db"
     assert _mode(path) == 0o600 and _mode(path.parent) == 0o700
 
     path.chmod(0o644)
@@ -246,7 +246,7 @@ def test_system_reports_never_include_password_hashes_or_sudo_commands(tmp_path)
 
 
 def test_safe_files_reject_symlinks_and_non_regular_files(tmp_path):
-    from cybermirror.core import safe_files
+    from teskat.core import safe_files
     target = tmp_path / "target.txt"
     target.write_text("data", encoding="utf-8")
     link = tmp_path / "link.txt"

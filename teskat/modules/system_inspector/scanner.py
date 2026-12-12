@@ -8,9 +8,9 @@ import subprocess
 from pathlib import Path
 from typing import Protocol
 
-from cybermirror.core.checks import CheckSpec, check
-from cybermirror.core.models import CheckResult, local_host_target
-from cybermirror.modules.system_inspector.hardening import CIS, PROFILE_LABELS, all_rules, outcome, rule_specs, run_checks
+from teskat.core.checks import CheckSpec, check
+from teskat.core.models import CheckResult, local_host_target
+from teskat.modules.system_inspector.hardening import CIS, PROFILE_LABELS, all_rules, outcome, rule_specs, run_checks
 
 MODULE = "system_inspector"
 SYSTEM_PATH = "/usr/sbin:/usr/bin:/sbin:/bin"
@@ -59,7 +59,7 @@ class SystemSecurityInspector:
                  listener_allowlist: Path | None = None, suid_baseline: tuple[str, ...] = (),
                  service_exceptions: tuple[str, ...] = (), listener_ports: tuple[int, ...] = (),
                  listener_processes: tuple[str, ...] = (), pruned_names: tuple[str, ...] = ()) -> None:
-        from cybermirror.core.config import SystemSettings
+        from teskat.core.config import SystemSettings
         self.timeout = SystemSettings(timeout_seconds=timeout).timeout_seconds
         self.root = None
         if root is not None:

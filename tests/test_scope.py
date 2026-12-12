@@ -4,9 +4,9 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.engine import AuditEngine
-from cybermirror.core.scope import ScopeError, check_scope
+from teskat.cli.main import app
+from teskat.core.engine import AuditEngine
+from teskat.core.scope import ScopeError, check_scope
 
 
 def test_scope_hosts_urls_and_networks(tmp_path):
@@ -60,7 +60,7 @@ def test_engine_denies_before_module_execution(tmp_path):
 
 def test_scope_default_respects_xdg(monkeypatch, tmp_path):
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
-    scope = tmp_path / "cybermirror" / "scope.txt"
+    scope = tmp_path / "teskat" / "scope.txt"
     scope.parent.mkdir()
     scope.write_text("example.test\n")
     check_scope("https://example.test/")

@@ -4,8 +4,8 @@ import os
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from cybermirror.core import safe_files
-from cybermirror.core.models import local_host_target
+from teskat.core import safe_files
+from teskat.core.models import local_host_target
 
 
 class ScopeError(ValueError):
@@ -24,7 +24,7 @@ SCOPE_HELP = (
 
 def default_scope_path() -> Path:
     base = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config").expanduser()
-    return base / "cybermirror" / "scope.txt"
+    return base / "teskat" / "scope.txt"
 
 
 def parse_url(value: str):
