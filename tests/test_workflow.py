@@ -5,11 +5,11 @@ from threading import Thread
 import httpx
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
+from teskat.cli.main import app
 
 
 def test_scan_to_diff_without_network(monkeypatch, tmp_path):
-    from cybermirror.modules.web_inspector import scanner
+    from teskat.modules.web_inspector import scanner
 
     response_headers = {}
     real_client = httpx.Client
@@ -38,7 +38,7 @@ def test_scan_to_diff_without_network(monkeypatch, tmp_path):
 
 
 def test_header_regression_is_detected(monkeypatch, tmp_path):
-    from cybermirror.modules.web_inspector import scanner
+    from teskat.modules.web_inspector import scanner
 
     headers = {"Content-Security-Policy": "default-src 'self'; object-src 'none'; frame-ancestors 'none'"}
     real_client = httpx.Client
@@ -57,7 +57,7 @@ def test_header_regression_is_detected(monkeypatch, tmp_path):
 
 
 def test_partial_scan_reports_error_and_does_not_claim_resolution(monkeypatch, tmp_path):
-    from cybermirror.modules.web_inspector import scanner
+    from teskat.modules.web_inspector import scanner
 
     failing = False
     real_client = httpx.Client

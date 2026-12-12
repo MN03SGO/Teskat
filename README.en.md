@@ -1,4 +1,4 @@
-# CyberMirror
+# Teskat
 
 **English** · [Español](README.md)
 
@@ -6,7 +6,7 @@
 
 ## What it is
 
-CyberMirror is an open source CLI written in Python that:
+Teskat is an open source CLI written in Python that:
 
 - Passively inspects one authorized HTTP(S) URL: TLS, redirects, security headers, cookies and CORS.
 - Reviews the security configuration of the local Linux machine, read-only: SSH, accounts, sudo, sysctl, network listeners, firewall, mounts, MAC, auditing, updates, cron, SUID/SGID files and world-writable directories.
@@ -37,39 +37,63 @@ python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .            # usage
 python -m pip install -e '.[dev]'     # development (pytest, ruff)
-cybermirror --help
+teskat --help
 ```
+
+## Rename
+
+Up to version 0.2.0 the project was called **CyberMirror**. From 0.3.0 on it is called Teskat. Its behaviour does not change, but the command, paths and environment variables do:
+
+| Before | Now |
+| --- | --- |
+| `cybermirror` command | `teskat` command (`teskat` package) |
+| `~/.config/cybermirror/` (`config.toml`, `suppressions.toml`, `scope.txt`) | `~/.config/teskat/` |
+| `~/.local/share/cybermirror/cybermirror.db` | `~/.local/share/teskat/teskat.db` |
+| `CYBERMIRROR_DB`, `_CONFIG`, `_SCOPE`, `_SUPPRESSIONS`, `_PROFILE`, `_FAIL_ON`, `_WALK_MAX_ENTRIES`, `_WALK_MAX_SECONDS` | `TESKAT_DB`, `TESKAT_CONFIG`, etc. |
+
+To keep your history and configuration:
+
+```bash
+python -m pip uninstall cybermirror   # removes the old command
+python -m pip install -e .            # or however you install it
+teskat migrate --dry-run              # shows what would move, changes nothing
+teskat migrate
+```
+
+`teskat migrate` moves the configuration, suppressions, scope and database to the new paths keeping each file's permissions (the database stays 0600), and creates the new directories as 0700. It never overwrites anything: if a destination already exists, or it finds a symbolic link or a pending SQLite journal, it changes nothing and says why. Files it does not recognise stay where they are. While only the old paths exist, every command prints a warning on stderr with the exact command. Migrate before your first scan with `teskat`: a scan creates a new, empty history, and the migration will not overwrite it.
+
+Finding fingerprints do not depend on the product name, so the migrated history compares with new runs exactly as before. `CYBERMIRROR_*` variables are still read, with a deprecation warning, as long as the matching `TESKAT_*` one is not defined; they will be removed in a future version. Also update cron jobs, systemd units and scripts that call `cybermirror`. In SARIF the tool is now named `Teskat` and the partial fingerprint `teskat/v1` (same value as `cybermirror/v1`): GitHub code scanning treats it as a new tool, so old alerts have to be closed by hand.
 
 ## Quick start
 
 ```bash
 # Web: one authorized URL (loopback needs no scope)
 python3 -m http.server 8000 --bind 127.0.0.1 &
-cybermirror scan http://127.0.0.1:8000 --label first
-cybermirror scan http://127.0.0.1:8000 --label second
-cybermirror scan https://app.example --scope ./scope.txt --follow-redirects --profile deep
+teskat scan http://127.0.0.1:8000 --label first
+teskat scan http://127.0.0.1:8000 --label second
+teskat scan https://app.example --scope ./scope.txt --follow-redirects --profile deep
 
 # Local Linux system (without root, checks that need it are unknown)
-cybermirror system
-sudo .venv/bin/cybermirror system --profile deep --format md
+teskat system
+sudo .venv/bin/teskat system --profile deep --format md
 
 # History and comparison
-cybermirror history --target http://127.0.0.1:8000
-cybermirror diff first second
-cybermirror diff first second --all
-cybermirror diff --format json --fail-on any
+teskat history --target http://127.0.0.1:8000
+teskat diff first second
+teskat diff first second --all
+teskat diff --format json --fail-on any
 
 # Review a report saved with --output
-cybermirror scan http://127.0.0.1:8000 --output report.json --no-save
-cybermirror report report.json --severity medium --format sarif
+teskat scan http://127.0.0.1:8000 --output report.json --no-save
+teskat report report.json --severity medium --format sarif
 
 # Accepted-risk suppressions
-cybermirror suppress add --check-id sys.mount.tmp --subject /tmp --reason "Required by the desktop" --expires 2027-06-01
-cybermirror suppress list
+teskat suppress add --check-id sys.mount.tmp --subject /tmp --reason "Required by the desktop" --expires 2027-06-01
+teskat suppress list
 
 # Effective configuration and check catalog
-cybermirror config show
-cybermirror checks list --format md
+teskat config show
+teskat checks list --format md
 ```
 
 `modules list` and `modules info NAME` describe the two built-in modules (`web_inspector` and `system_inspector`).
@@ -88,7 +112,7 @@ For `scan`, `--follow-redirects` follows up to 5 in-scope redirects and evaluate
 
 ## Check catalog
 
-Generated from `cybermirror checks list --format md` by `python scripts/gen_checks_doc.py`; do not edit it by hand. `<URL>`, `<HOST>` and `<PORT>` are replaced with the target in each result.
+Generated from `teskat checks list --format md` by `python scripts/gen_checks_doc.py`; do not edit it by hand. `<URL>`, `<HOST>` and `<PORT>` are replaced with the target in each result.
 
 <!-- checks:start -->
 | check_id | Module | Severity | Confidence | Root | Enabled by | Verify |
@@ -186,14 +210,14 @@ Results go to stdout; errors and progress go to stderr. `--quiet` silences progr
 | 0 | Successful run; the threshold was not reached. |
 | 1 | `--fail-on` (`informational` … `critical`) was reached or, for `diff`, there are new findings or regressions (with `--fail-on any`, persistent ones too). |
 | 2 | Invalid arguments, configuration, scope syntax or run selection. |
-| 3 | Module, web connection, report file or storage error. |
+| 3 | Module, web connection, report file or storage error, or a migration refused by `teskat migrate`. |
 | 4 | The target is out of scope or the scope file cannot be read. |
 
 Execution errors take precedence over thresholds. An `unknown` result alone is not an error; an HTTP response that could not be obtained returns 3. Suppressed findings do not count towards `--fail-on`.
 
 ## Scope
 
-The engine refuses any remote target that is not in the scope file: `--scope FILE`, `scope` in `config.toml`, `CYBERMIRROR_SCOPE` or `~/.config/cybermirror/scope.txt` (honors `XDG_CONFIG_HOME`). One entry per line; `#` starts a comment:
+The engine refuses any remote target that is not in the scope file: `--scope FILE`, `scope` in `config.toml`, `TESKAT_SCOPE` or `~/.config/teskat/scope.txt` (honors `XDG_CONFIG_HOME`). One entry per line; `#` starts a comment:
 
 ```text
 https://app.example:8443/app   # base URL: scheme, host, port and path (and its child paths)
@@ -207,7 +231,7 @@ server.example                 # host on any port
 
 ## History and comparison
 
-`scan` and `system` save every run to `~/.local/share/cybermirror/cybermirror.db` (honors `XDG_DATA_HOME`). Change the location with `--db`, `db` in `config.toml` or `CYBERMIRROR_DB`. `--no-save` skips saving, and `--label` assigns a label that is unique per target. `system` identifies the machine as `host:<hostname>`.
+`scan` and `system` save every run to `~/.local/share/teskat/teskat.db` (honors `XDG_DATA_HOME`). Change the location with `--db`, `db` in `config.toml` or `TESKAT_DB`. `--no-save` skips saving, and `--label` assigns a label that is unique per target. `system` identifies the machine as `host:<hostname>`.
 
 Each result's fingerprint combines module, `check_id`, normalized target and `subject`. `diff [A B]` compares two IDs or labels of the same target (by default, the two most recent runs) and classifies each finding:
 
@@ -222,17 +246,17 @@ A failure is never treated as resolved without a later complete evaluation.
 
 In text format, `diff` shows only what changed by default: **new**, **regression**, **resolved**, **suppressed**, **unknown**, and **persistent** findings whose severity changed. Unchanged persistent findings are summarized in a final line, `N persistent (use --all to list)`; `--all` lists them. `--format json` always includes every change, and `--fail-on` does not depend on what is displayed.
 
-When an older database is opened, CyberMirror migrates it (current version: 5) without rewriting or reinterpreting its rows. Runs from before per-subject results are marked as aggregated. When they are compared with a new run, their aggregated subjects, and the new subjects of the same check, are reported as `unknown`, not as resolved or new.
+When an older database is opened, Teskat migrates it (current version: 5) without rewriting or reinterpreting its rows. Runs from before per-subject results are marked as aggregated. When they are compared with a new run, their aggregated subjects, and the new subjects of the same check, are reported as `unknown`, not as resolved or new.
 
 ## Configuration
 
-`~/.config/cybermirror/config.toml` (honors `XDG_CONFIG_HOME` and `CYBERMIRROR_CONFIG`; `--config` selects another file). Precedence is **CLI > environment > `config.toml` > defaults**. Unknown keys and invalid values are errors that name the line. `cybermirror config show` prints each value and where it came from.
+`~/.config/teskat/config.toml` (honors `XDG_CONFIG_HOME` and `TESKAT_CONFIG`; `--config` selects another file). Precedence is **CLI > environment > `config.toml` > defaults**. Unknown keys and invalid values are errors that name the line. `teskat config show` prints each value and where it came from.
 
 ```toml
 profile = "standard"                 # basic | standard | deep
 fail_on = "medium"                   # informational | low | medium | high | critical
-db = "/home/me/.local/share/cybermirror/cybermirror.db"
-scope = "/home/me/.config/cybermirror/scope.txt"
+db = "/home/me/.local/share/teskat/teskat.db"
+scope = "/home/me/.config/teskat/scope.txt"
 allowed_listener_ports = [22, "1714-1764"]
 allowed_listener_processes = ["nginx"]
 suid_baseline = ["/opt/vendor/bin/*"]
@@ -249,7 +273,7 @@ If the file is writable by the group or by others, a warning suggests `chmod go-
 
 ## Suppressions
 
-Accepted-risk suppressions live in `~/.config/cybermirror/suppressions.toml` (or `--suppressions`, `CYBERMIRROR_SUPPRESSIONS`) and are managed with `cybermirror suppress add|list|remove|prune`. Each entry requires an exact `check_id`, a reason and an expiry at most 365 days away. `subject` accepts globs, and `target` limits the suppression to one target.
+Accepted-risk suppressions live in `~/.config/teskat/suppressions.toml` (or `--suppressions`, `TESKAT_SUPPRESSIONS`) and are managed with `teskat suppress add|list|remove|prune`. Each entry requires an exact `check_id`, a reason and an expiry at most 365 days away. `subject` accepts globs, and `target` limits the suppression to one target.
 
 ```toml
 [[suppressions]]
@@ -267,25 +291,25 @@ Suppressions apply to displayed results, to `--fail-on` and to `diff` (`SUPPRESS
 With cron (every Monday at 03:00):
 
 ```cron
-0 3 * * 1 /path/to/.venv/bin/cybermirror system --quiet --fail-on medium --suppressions ~/.config/cybermirror/suppressions.toml
+0 3 * * 1 /path/to/.venv/bin/teskat system --quiet --fail-on medium --suppressions ~/.config/teskat/suppressions.toml
 ```
 
 With a systemd user timer (`~/.config/systemd/user/`):
 
 ```ini
-# cybermirror.service
+# teskat.service
 [Unit]
-Description=CyberMirror local audit
+Description=Teskat local audit
 
 [Service]
 Type=oneshot
-ExecStart=%h/.local/venvs/cybermirror/bin/cybermirror system --quiet --fail-on high
+ExecStart=%h/.local/venvs/teskat/bin/teskat system --quiet --fail-on high
 ```
 
 ```ini
-# cybermirror.timer
+# teskat.timer
 [Unit]
-Description=Weekly CyberMirror audit
+Description=Weekly Teskat audit
 
 [Timer]
 OnCalendar=Mon 03:00
@@ -297,8 +321,8 @@ WantedBy=timers.target
 
 ```bash
 systemctl --user daemon-reload
-systemctl --user enable --now cybermirror.timer
-journalctl --user -u cybermirror.service
+systemctl --user enable --now teskat.timer
+journalctl --user -u teskat.service
 ```
 
 An exit code of 1 marks the service as failed, which works as an alert. For checks that need root, use a system service instead of a user one.
@@ -313,7 +337,7 @@ An exit code of 1 marks the service as failed, which works as an alert. For chec
 
 ## Database privacy
 
-The database and the reports contain sensitive information: host names, ports, accounts, paths and configuration. CyberMirror:
+The database and the reports contain sensitive information: host names, ports, accounts, paths and configuration. Teskat:
 
 - Keeps the database at mode 0600 and the data directory (and any directory it creates) at 0700, and fixes both every time it opens the database. An existing directory you choose is never changed, but it is refused if other users can write to it without the sticky bit.
 - Does not follow symbolic links: it refuses a linked database or data directory, and an `--output`, `--scope`, `--config` or suppressions file that is a link (even a dangling one). `--output` reports are created with mode 0600.
@@ -331,4 +355,4 @@ ruff check .
 python scripts/gen_checks_doc.py   # regenerates the checks table in both READMEs
 ```
 
-`cybermirror system --root PATH` audits a fixture file tree without running host commands or saving history; the report marks it as `test-root:`. See the [architecture](docs/architecture.md) (Spanish), the [roadmap](ROADMAP.md), the [contributing guide](CONTRIBUTING.md) (including how to add a check), the [security policy](SECURITY.md) and the [CHANGELOG](CHANGELOG.md). [MIT](LICENSE) license.
+`teskat system --root PATH` audits a fixture file tree without running host commands or saving history; the report marks it as `test-root:`. See the [architecture](docs/architecture.md) (Spanish), the [roadmap](ROADMAP.md), the [contributing guide](CONTRIBUTING.md) (including how to add a check), the [security policy](SECURITY.md) and the [CHANGELOG](CHANGELOG.md). [MIT](LICENSE) license.

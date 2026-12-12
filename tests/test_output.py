@@ -3,8 +3,8 @@ import json
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.models import AuditResult, Finding, ModuleError, ModuleRun
+from teskat.cli.main import app
+from teskat.core.models import AuditResult, Finding, ModuleError, ModuleRun
 
 
 @pytest.mark.parametrize("fmt", ["text", "json", "jsonl", "md", "sarif"])

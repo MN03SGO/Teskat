@@ -6,8 +6,9 @@ from pathlib import Path
 import sqlite3
 import stat
 
-from cybermirror import __version__
-from cybermirror.core.models import AuditResult, CheckResult, check_fingerprint, fingerprint, normalize_target
+from teskat import __version__
+from teskat.core import legacy
+from teskat.core.models import AuditResult, CheckResult, check_fingerprint, fingerprint, normalize_target
 
 
 # 1: legacy runs with one aggregated result per check; 2: one result per subject (granular).
@@ -27,14 +28,15 @@ class DuplicateLabelError(ValueError):
 def database_path(path: Path | None = None) -> Path:
     if path is not None:
         return path.expanduser()
-    if os.environ.get("CYBERMIRROR_DB"):
-        return Path(os.environ["CYBERMIRROR_DB"]).expanduser()
-    return default_data_dir() / "cybermirror.db"
+    override = legacy.getenv("TESKAT_DB")
+    if override:
+        return Path(override).expanduser()
+    return default_data_dir() / "teskat.db"
 
 
 def default_data_dir() -> Path:
     data = Path(os.environ.get("XDG_DATA_HOME") or Path.home() / ".local/share").expanduser()
-    return data / "cybermirror"
+    return data / "teskat"
 
 
 SCHEMA = """

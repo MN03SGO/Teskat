@@ -1,14 +1,14 @@
-# CyberMirror: contexto, propósito y rumbo
+# Teskat: contexto, propósito y rumbo
 
 ## Qué es y por qué existe
 
-CyberMirror es una herramienta de terminal para Linux, abierta y local, orientada a la auditoría de sistemas propios o expresamente autorizados. Busca que desarrolladores, administradores, estudiantes y equipos de seguridad puedan ejecutar comprobaciones, comprender los hallazgos y seguir su evolución.
+Teskat es una herramienta de terminal para Linux, abierta y local, orientada a la auditoría de sistemas propios o expresamente autorizados. Busca que desarrolladores, administradores, estudiantes y equipos de seguridad puedan ejecutar comprobaciones, comprender los hallazgos y seguir su evolución.
 
-Nació como un prototipo en un evento de desarrollo de 90 minutos, con interfaz web y Supabase, y continúa como proyecto de código abierto centrado en la CLI local; aquella interfaz y la integración con Supabase se retiraron (véase el [CHANGELOG](../CHANGELOG.md)). El planteamiento original se conserva en [contexto.md](../contexto.md) como referencia histórica. La motivación es facilitar la revisión defensiva y el aprendizaje práctico; la herramienta complementa herramientas especializadas y no sustituye una auditoría profesional.
+Se llamó CyberMirror hasta la versión 0.2.0 (véase la sección «Renombrado» del [README](../README.md)). Nació como un prototipo en un evento de desarrollo de 90 minutos, con interfaz web y Supabase, y continúa como proyecto de código abierto centrado en la CLI local; aquella interfaz y la integración con Supabase se retiraron (véase el [CHANGELOG](../CHANGELOG.md)). El planteamiento original se conserva en [contexto.md](../contexto.md) como referencia histórica. La motivación es facilitar la revisión defensiva y el aprendizaje práctico; la herramienta complementa herramientas especializadas y no sustituye una auditoría profesional.
 
 ## Finalidad
 
-CyberMirror busca ayudar a responder qué se pudo inspeccionar, qué se encontró, cómo abordar los hallazgos y qué cambió entre dos revisiones. Mantiene una perspectiva útil para equipos ofensivos y defensivos sin ejecutar explotación automática. La autorización y el alcance real de cada comprobación son esenciales.
+Teskat busca ayudar a responder qué se pudo inspeccionar, qué se encontró, cómo abordar los hallazgos y qué cambió entre dos revisiones. Mantiene una perspectiva útil para equipos ofensivos y defensivos sin ejecutar explotación automática. La autorización y el alcance real de cada comprobación son esenciales.
 
 ## Qué tenemos
 

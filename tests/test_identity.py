@@ -1,6 +1,6 @@
 import pytest
 
-from cybermirror.core.models import AuditResult, Finding, fingerprint, normalize_target
+from teskat.core.models import AuditResult, Finding, fingerprint, normalize_target
 
 
 @pytest.mark.parametrize(("raw", "expected"), [

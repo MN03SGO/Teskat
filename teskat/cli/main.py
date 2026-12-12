@@ -1,4 +1,4 @@
-"""CyberMirror command line."""
+"""Teskat command line."""
 from dataclasses import asdict
 from enum import Enum
 from datetime import date
@@ -12,15 +12,15 @@ from typing import Optional
 import typer
 from pydantic import ValidationError
 
-from cybermirror import __version__
-from cybermirror.core import safe_files
-from cybermirror.core.comparison import compare, history as read_history
-from cybermirror.core.engine import AuditEngine
-from cybermirror.core.models import AuditResult, Severity, local_host_target, normalize_target
-from cybermirror.core.output import render, sanitize_text
-from cybermirror.core.scope import SCOPE_HELP, ScopeError, ScopeSyntaxError
-from cybermirror.core.storage import DuplicateLabelError, database_path, save_run
-from cybermirror.core.suppressions import (
+from teskat import __version__
+from teskat.core import legacy, safe_files
+from teskat.core.comparison import compare, history as read_history
+from teskat.core.engine import AuditEngine
+from teskat.core.models import AuditResult, Severity, local_host_target, normalize_target
+from teskat.core.output import render, sanitize_text
+from teskat.core.scope import SCOPE_HELP, ScopeError, ScopeSyntaxError
+from teskat.core.storage import DuplicateLabelError, database_path, save_run
+from teskat.core.suppressions import (
     SuppressionError,
     default_suppressions_path,
     load_all_suppressions,
@@ -30,12 +30,12 @@ from cybermirror.core.suppressions import (
     validate_entry,
     writable_warning,
 )
-from cybermirror.core.user_config import UserConfigError, load_user_config
-from cybermirror.modules.catalog import BUILTIN_MODULES, all_check_specs, render_checks
-from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
-from cybermirror.modules.web_inspector.scanner import WebSecurityInspector, validate_url
+from teskat.core.user_config import UserConfigError, load_user_config
+from teskat.modules.catalog import BUILTIN_MODULES, all_check_specs, render_checks
+from teskat.modules.system_inspector.scanner import SystemSecurityInspector
+from teskat.modules.web_inspector.scanner import WebSecurityInspector, validate_url
 
-app = typer.Typer(no_args_is_help=True, help="CyberMirror — Open Source Security Toolkit. Scan only authorized targets.")
+app = typer.Typer(no_args_is_help=True, help="Teskat — Open Source Security Toolkit. Scan only authorized targets.")
 class ReportFormat(str, Enum):
     TEXT = "text"
     JSON = "json"
@@ -68,7 +68,7 @@ class DiffFailOn(str, Enum):
 
 modules_app = typer.Typer(no_args_is_help=True, help="Inspect available built-in modules.")
 app.add_typer(modules_app, name="modules")
-config_app = typer.Typer(no_args_is_help=True, help="Inspect effective CyberMirror configuration.")
+config_app = typer.Typer(no_args_is_help=True, help="Inspect effective Teskat configuration.")
 app.add_typer(config_app, name="config")
 suppress_app = typer.Typer(no_args_is_help=True, help="Manage accepted-risk suppressions.")
 app.add_typer(suppress_app, name="suppress")
@@ -198,16 +198,24 @@ def suppress_prune(
     typer.echo(f"Pruned {removed} expired suppression(s); {len(kept)} remaining in {path}")
 
 
+@app.callback()
+def _startup(ctx: typer.Context) -> None:
+    if ctx.invoked_subcommand != "migrate":
+        notice = legacy.migration_notice()
+        if notice:
+            typer.echo(notice, err=True)
+
+
 @app.command()
 def version() -> None:
     """Show the installed version."""
-    typer.echo(f"CyberMirror {__version__}")
+    typer.echo(f"Teskat {__version__}")
 
 
 @app.command()
 def info() -> None:
     """Show the toolkit's purpose and included modules."""
-    typer.echo("CyberMirror — Open Source Security Toolkit\nThink like an attacker. Defend like a professional.\nModules: web_inspector, system_inspector\nScan only systems you own or are authorized to test.")
+    typer.echo("Teskat — Open Source Security Toolkit\nThink like an attacker. Defend like a professional.\nModules: web_inspector, system_inspector\nScan only systems you own or are authorized to test.")
 
 
 @modules_app.command("list")
@@ -225,7 +233,7 @@ def module_info(name: str = typer.Argument(..., help="Module name from modules l
     """Show the checks and supported target of a module."""
     module = next((item for item in BUILTIN_MODULES if item.name == name), None)
     if module is None:
-        typer.echo(f"Unknown module: {name}. Run 'cybermirror modules list'.", err=True)
+        typer.echo(f"Unknown module: {name}. Run 'teskat modules list'.", err=True)
         raise typer.Exit(2)
     typer.echo(f"{module.name}\n{module.description}\nTarget: {module.target}\nRun: {module.command}\nChecks:")
     for check in module.checks:
@@ -492,12 +500,12 @@ def load_report(path: Path) -> AuditResult:
             raise ValueError("Missing audit fields")
         return AuditResult.model_validate(data)
     except (OSError, ValueError, ValidationError) as exc:
-        typer.echo("Could not read a valid CyberMirror JSON report.", err=True)
+        typer.echo("Could not read a valid Teskat JSON report.", err=True)
         raise typer.Exit(3) from exc
 
 
 @app.command()
-def report(path: Path = typer.Argument(..., help="Existing CyberMirror JSON report."),
+def report(path: Path = typer.Argument(..., help="Existing Teskat JSON report."),
            severity: Optional[Severity] = typer.Option(None, "--severity", help="Show only findings of this severity."),
            suppressions: Optional[Path] = typer.Option(None, "--suppressions", help="Path to suppressions.toml."),
            show_suppressed: bool = typer.Option(False, "--show-suppressed", help="Display suppressed findings."),
@@ -578,3 +586,39 @@ def diff(a: Optional[str] = typer.Argument(None), b: Optional[str] = typer.Argum
 
 if __name__ == "__main__":
     app()
+
+
+@app.command()
+def migrate(dry_run: bool = typer.Option(False, "--dry-run", help="Show what would be moved without changing anything.")) -> None:
+    """Move the configuration and history saved under the former name, CyberMirror."""
+    plan = legacy.plan_migration()
+    create, move_verb = ("Would create", "Would move") if dry_run else ("Create", "Move")
+    if not plan.sources:
+        typer.echo(f"Nothing to migrate: no {legacy.LEGACY_APP_DIR} directory in "
+                   f"{legacy.config_home()} or {legacy.data_home()}.")
+        return
+    for directory in plan.create_dirs:
+        typer.echo(f"{create} directory {directory} (mode 0700)")
+    for move in plan.moves:
+        typer.echo(f"{move_verb} {move.source} -> {move.destination}")
+    for path in plan.leftovers:
+        typer.echo(f"Not migrated, left in place: {path}")
+    for problem in plan.problems:
+        typer.echo(f"Error: {problem}", err=True)
+    if plan.problems:
+        typer.echo("Nothing has been changed.", err=True)
+        raise typer.Exit(3)
+    if not plan.moves:
+        typer.echo("Nothing to migrate.")
+        return
+    if dry_run:
+        typer.echo("Dry run: nothing has been changed. Run without --dry-run to apply it.")
+        return
+    try:
+        removed = legacy.run_migration(plan)
+    except (OSError, legacy.MigrationError) as exc:
+        typer.echo(f"Migration stopped: {exc}", err=True)
+        raise typer.Exit(3) from exc
+    for directory in removed:
+        typer.echo(f"Removed empty directory {directory}")
+    typer.echo(f"Migrated {len(plan.moves)} file(s).")

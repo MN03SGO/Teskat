@@ -6,6 +6,16 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+### Cambiado (incompatible)
+
+- **El proyecto se llama ahora Teskat** (antes CyberMirror). El funcionamiento no cambia, pero sí:
+  - El comando y el paquete: `cybermirror` pasa a `teskat` (`pip uninstall cybermirror` retira el antiguo).
+  - Las rutas: `~/.config/cybermirror/` pasa a `~/.config/teskat/` y `~/.local/share/cybermirror/cybermirror.db` a `~/.local/share/teskat/teskat.db`. Las rutas antiguas ya no se leen.
+  - Las variables de entorno: `CYBERMIRROR_*` pasan a `TESKAT_*` (`TESKAT_DB`, `TESKAT_CONFIG`, `TESKAT_SCOPE`, `TESKAT_SUPPRESSIONS`, `TESKAT_PROFILE`, `TESKAT_FAIL_ON`, `TESKAT_WALK_MAX_ENTRIES` y `TESKAT_WALK_MAX_SECONDS`). Las antiguas se siguen leyendo, con un aviso de obsolescencia, si la nueva no está definida.
+  - SARIF: la herramienta se llama `Teskat` y la huella parcial `teskat/v1` (con el mismo valor que `cybermirror/v1`); GitHub code scanning la trata como una herramienta nueva. Markdown titula `# Teskat audit` y el User-Agent del inspector web es `Teskat/<versión>`.
+  - La remediación de sysctl sugiere `/etc/sysctl.d/99-hardening.conf` en lugar de `99-cybermirror.conf`, para que lo guardado en el historial no dependa del nombre.
+- Las huellas de los hallazgos no cambian, así que el historial migrado se sigue comparando con las ejecuciones nuevas.
+
 ### Eliminado
 
 - El cargador de configuración YAML de `core/config.py`, que no se usaba, y la dependencia de ejecución `PyYAML` (queda solo en `[dev]` para los tests).
@@ -20,6 +30,7 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 - La línea base SUID/SGID por defecto acepta `chrome-sandbox` (bajo `/opt` o `/usr/share`), `nvidia-modprobe` y `spice-client-glib-usb-acl-helper` cuando pertenecen a un paquete dpkg.
 - Con `--follow-redirects` desde una URL `http://`, las comprobaciones TLS se ejecutan también sobre la URL final si es HTTPS y está dentro del scope.
+- `teskat migrate [--dry-run]` mueve la configuración, las supresiones, el scope y la base de datos de las rutas de CyberMirror a las nuevas, conservando los permisos. No sobrescribe nada y rechaza enlaces simbólicos y journals de SQLite pendientes; ante cualquier problema no cambia nada. Mientras solo existan las rutas antiguas, cada comando avisa por stderr con la orden exacta. Véase «Renombrado» en el README.
 
 ## [0.2.0] - 2026-12-12
 

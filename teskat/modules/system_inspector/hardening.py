@@ -14,8 +14,8 @@ import stat
 import subprocess
 import time
 
-from cybermirror.core.checks import CheckSpec, check
-from cybermirror.core.models import OVERFLOW_SUFFIX
+from teskat.core.checks import CheckSpec, check
+from teskat.core.models import OVERFLOW_SUFFIX
 
 MODULE = "system_inspector"
 CIS = ("CIS Distribution Independent Linux Benchmark",)
@@ -1025,7 +1025,7 @@ SYSCTL_TRADEOFFS = {
 }
 SYSCTL_RULES = tuple(
     Rule("sys.kernel." + key.replace(".", "_"), key, "low" if key in SYSCTL_TRADEOFFS else "medium", "high", f"Unsafe value for {key}",
-         f"Add '{key} = {expected}' to /etc/sysctl.d/99-cybermirror.conf and apply it with sysctl --system. " + SYSCTL_TRADEOFFS.get(key, ""),
+         f"Add '{key} = {expected}' to /etc/sysctl.d/99-hardening.conf and apply it with sysctl --system. " + SYSCTL_TRADEOFFS.get(key, ""),
          f"cat /proc/sys/{key.replace('.', '/')}", KERNEL_REF)
     for key, (expected, _mode) in SYSCTL_KEYS.items()
 )

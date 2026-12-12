@@ -7,8 +7,8 @@ from pathlib import Path
 import stat
 import tomllib
 
-from cybermirror.core import safe_files
-from cybermirror.core.models import Finding
+from teskat.core import legacy, safe_files
+from teskat.core.models import Finding
 
 MAX_SUPPRESSION_DAYS = 365
 EXPIRING_SOON_DAYS = 30
@@ -78,11 +78,11 @@ def writable_warning(path: Path, mode: int | None = None) -> str | None:
 
 
 def default_suppressions_path() -> Path:
-    override = os.environ.get("CYBERMIRROR_SUPPRESSIONS")
+    override = legacy.getenv("TESKAT_SUPPRESSIONS")
     if override:
         return Path(override).expanduser()
     base = Path(os.environ.get("XDG_CONFIG_HOME") or (Path.home() / ".config")).expanduser()
-    return base / "cybermirror" / "suppressions.toml"
+    return base / "teskat" / "suppressions.toml"
 
 
 def _parse_iso_date(value: object, field_name: str, index: int) -> date:

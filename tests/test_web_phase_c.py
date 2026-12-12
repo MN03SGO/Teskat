@@ -10,13 +10,13 @@ import httpx
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror import __version__
-from cybermirror.cli.main import app
-from cybermirror.core.engine import AuditEngine
-from cybermirror.core.models import AuditResult, ModuleMetadata
-from cybermirror.core.output import render
-from cybermirror.modules.web_inspector import scanner as web_scanner
-from cybermirror.modules.web_inspector.scanner import WebSecurityInspector, inspect_headers, inspect_tls
+from teskat import __version__
+from teskat.cli.main import app
+from teskat.core.engine import AuditEngine
+from teskat.core.models import AuditResult, ModuleMetadata
+from teskat.core.output import render
+from teskat.modules.web_inspector import scanner as web_scanner
+from teskat.modules.web_inspector.scanner import WebSecurityInspector, inspect_headers, inspect_tls
 
 
 def _start_server(handler_cls):
@@ -67,7 +67,7 @@ def test_default_scan_is_single_passive_get_with_user_agent():
     assert len(seen) == 1
     assert seen[0][0] == "GET"
     assert seen[0][1] is None
-    assert seen[0][2] == f"CyberMirror/{__version__}"
+    assert seen[0][2] == f"Teskat/{__version__}"
     checks = _by_id(results)
     assert checks["web.http_response"].status == "pass"
     assert checks["web.strict_transport_security_missing"].status == "unknown"
@@ -677,8 +677,8 @@ def test_http_unencrypted_is_low_only_for_confirmed_permanent_in_scope_https_red
 
 
 def test_certificate_thresholds_come_from_config_and_are_validated(monkeypatch, tmp_path):
-    from cybermirror.cli import main as cli_main
-    from cybermirror.core.user_config import UserConfigError, load_user_config
+    from teskat.cli import main as cli_main
+    from teskat.core.user_config import UserConfigError, load_user_config
 
     defaults = load_user_config(tmp_path / "missing.toml")
     assert (defaults.values["cert_warn_days"], defaults.values["cert_critical_days"]) == (14, 7)
@@ -806,8 +806,8 @@ def test_hsts_fails_only_on_missing_header_or_short_max_age(value, minimum, stat
 
 
 def test_hsts_minimum_is_configurable_with_a_180_day_floor(monkeypatch, tmp_path):
-    from cybermirror.cli import main as cli_main
-    from cybermirror.core.user_config import UserConfigError, load_user_config
+    from teskat.cli import main as cli_main
+    from teskat.core.user_config import UserConfigError, load_user_config
 
     assert load_user_config(tmp_path / "missing.toml").values["hsts_min_max_age"] == 31536000
     config = tmp_path / "config.toml"

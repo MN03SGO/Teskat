@@ -5,9 +5,9 @@ import stat
 import pytest
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.models import AuditResult, Finding, ModuleRun
-from cybermirror.core.storage import DuplicateLabelError, connect, database_path, save_run
+from teskat.cli.main import app
+from teskat.core.models import AuditResult, Finding, ModuleRun
+from teskat.core.storage import DuplicateLabelError, connect, database_path, save_run
 
 
 def sample():
@@ -50,13 +50,13 @@ def test_duplicate_finding_rolls_back_run(tmp_path):
 
 
 def test_database_precedence_and_no_save(monkeypatch, tmp_path):
-    from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
+    from teskat.modules.system_inspector.scanner import SystemSecurityInspector
 
     monkeypatch.setattr(SystemSecurityInspector, "scan", lambda self, target: [])
-    monkeypatch.delenv("CYBERMIRROR_DB")
+    monkeypatch.delenv("TESKAT_DB")
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg"))
-    assert database_path() == tmp_path / "xdg/cybermirror/cybermirror.db"
-    monkeypatch.setenv("CYBERMIRROR_DB", str(tmp_path / "env.db"))
+    assert database_path() == tmp_path / "xdg/teskat/teskat.db"
+    monkeypatch.setenv("TESKAT_DB", str(tmp_path / "env.db"))
     assert database_path() == tmp_path / "env.db"
     assert database_path(tmp_path / "explicit.db") == tmp_path / "explicit.db"
     result = CliRunner().invoke(app, ["system", "--no-save"])
@@ -79,8 +79,8 @@ def test_labels_unique_per_normalized_target(tmp_path):
 
 
 def test_scan_and_system_duplicate_labels_are_usage_errors(monkeypatch, tmp_path):
-    from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
-    from cybermirror.modules.web_inspector.scanner import WebSecurityInspector
+    from teskat.modules.system_inspector.scanner import SystemSecurityInspector
+    from teskat.modules.web_inspector.scanner import WebSecurityInspector
 
     monkeypatch.setattr(SystemSecurityInspector, "scan", lambda self, target: [])
     monkeypatch.setattr(WebSecurityInspector, "scan", lambda self, target: [])
@@ -96,7 +96,7 @@ def test_scan_and_system_duplicate_labels_are_usage_errors(monkeypatch, tmp_path
 
 
 def test_duplicate_label_is_rejected_before_scan(monkeypatch, tmp_path):
-    from cybermirror.modules.web_inspector.scanner import WebSecurityInspector
+    from teskat.modules.web_inspector.scanner import WebSecurityInspector
 
     runner = CliRunner()
     db = str(tmp_path / "history.db")
@@ -108,9 +108,9 @@ def test_duplicate_label_is_rejected_before_scan(monkeypatch, tmp_path):
 
 
 def test_system_history_uses_local_hostname(monkeypatch, tmp_path):
-    from cybermirror.core import models
-    from cybermirror.core.checks import check
-    from cybermirror.modules.system_inspector.scanner import SystemSecurityInspector
+    from teskat.core import models
+    from teskat.core.checks import check
+    from teskat.modules.system_inspector.scanner import SystemSecurityInspector
 
     monkeypatch.setattr(models.socket, "gethostname", lambda: "LINUX-UNO")
     monkeypatch.setattr(SystemSecurityInspector, "scan", lambda self, target: [
@@ -130,7 +130,7 @@ def test_system_history_uses_local_hostname(monkeypatch, tmp_path):
 
 
 def test_migration_from_v3_keeps_check_results(tmp_path):
-    from cybermirror.core.storage import CHECK_SCHEMA, SCHEMA
+    from teskat.core.storage import CHECK_SCHEMA, SCHEMA
 
     path = tmp_path / "v3.db"
     db = sqlite3.connect(path)
@@ -150,8 +150,8 @@ def test_migration_from_v3_keeps_check_results(tmp_path):
 
 def _legacy_v4_database(path):
     """A database written before per-subject results, with one aggregated listener result."""
-    from cybermirror.core.models import check_fingerprint
-    from cybermirror.core.storage import CHECK_SCHEMA, SCHEMA
+    from teskat.core.models import check_fingerprint
+    from teskat.core.storage import CHECK_SCHEMA, SCHEMA
 
     db = sqlite3.connect(path)
     db.executescript(SCHEMA + CHECK_SCHEMA + "ALTER TABLE runs ADD COLUMN test_root TEXT;"
@@ -182,8 +182,8 @@ def _snapshot(path):
 
 
 def test_migration_to_v5_preserves_aggregated_history_and_diff_marks_old_subjects_unknown(tmp_path):
-    from cybermirror.core.checks import check
-    from cybermirror.core.comparison import compare
+    from teskat.core.checks import check
+    from teskat.core.comparison import compare
 
     path = tmp_path / "legacy.db"
     _legacy_v4_database(path)
@@ -227,8 +227,8 @@ def test_migration_to_v5_preserves_aggregated_history_and_diff_marks_old_subject
 
 
 def test_granular_runs_compare_normally_after_migration(tmp_path):
-    from cybermirror.core.checks import check
-    from cybermirror.core.comparison import compare
+    from teskat.core.checks import check
+    from teskat.core.comparison import compare
 
     path = tmp_path / "legacy.db"
     _legacy_v4_database(path)

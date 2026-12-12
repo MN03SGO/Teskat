@@ -3,14 +3,14 @@ requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "cybermirror"
+name = "teskat"
 dynamic = ["version"]
 description = "Local, read-only security checks for Linux hosts and authorized web services, with history and diff."
 readme = "README.en.md"
 requires-python = ">=3.11"
 license = "MIT"
 license-files = ["LICENSE"]
-authors = [{ name = "CyberMirror contributors" }]
+authors = [{ name = "Teskat contributors" }]
 keywords = ["security", "audit", "hardening", "linux", "cli", "tls", "http-headers", "sarif"]
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -42,13 +42,13 @@ Issues = "https://github.com/MN03SGO/Supa-builday/issues"
 Changelog = "https://github.com/MN03SGO/Supa-builday/blob/main/CHANGELOG.md"
 
 [project.scripts]
-cybermirror = "cybermirror.cli.main:app"
+teskat = "teskat.cli.main:app"
 
 [tool.setuptools.dynamic]
-version = { attr = "cybermirror.__version__" }
+version = { attr = "teskat.__version__" }
 
 [tool.setuptools.packages.find]
-include = ["cybermirror*"]
+include = ["teskat*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
@@ -57,6 +57,6 @@ testpaths = ["tests"]
 select = ["E9", "F"]
 
 [tool.bandit]
-# CI runs: bandit -c pyproject.toml -r cybermirror -ll  (fails on any medium or higher finding).
+# CI runs: bandit -c pyproject.toml -r teskat scripts -ll  (fails on any medium or higher finding).
 # No rules are skipped: individual false positives carry a justified `# nosec <ID>` in the code.
 exclude_dirs = ["tests", ".venv", "build", "dist"]

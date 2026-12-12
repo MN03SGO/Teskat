@@ -5,12 +5,12 @@ import pytest
 from pydantic import ValidationError
 from typer.testing import CliRunner
 
-from cybermirror.cli.main import app
-from cybermirror.core.checks import check
-from cybermirror.core.comparison import compare
-from cybermirror.core.models import AuditResult, CheckResult, ModuleRun, check_fingerprint
-from cybermirror.core.storage import SCHEMA, connect, save_run
-from cybermirror.modules.system_inspector import scanner as system_scanner
+from teskat.cli.main import app
+from teskat.core.checks import check
+from teskat.core.comparison import compare
+from teskat.core.models import AuditResult, CheckResult, ModuleRun, check_fingerprint
+from teskat.core.storage import SCHEMA, connect, save_run
+from teskat.modules.system_inspector import scanner as system_scanner
 
 
 def test_check_result_requires_matching_failure_data():

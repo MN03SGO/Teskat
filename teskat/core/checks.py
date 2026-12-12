@@ -1,7 +1,7 @@
 """Construct consistently identified check results and describe available checks."""
 from dataclasses import dataclass
 
-from cybermirror.core.models import CheckResult, Finding
+from teskat.core.models import CheckResult, Finding
 
 
 def check(module: str, target: str, check_id: str, subject: str, status: str, *,
@@ -21,7 +21,7 @@ def check(module: str, target: str, check_id: str, subject: str, status: str, *,
 
 @dataclass(frozen=True)
 class CheckSpec:
-    """Static description of a check, used by `cybermirror checks list` and the README."""
+    """Static description of a check, used by `teskat checks list` and the README."""
     check_id: str
     module: str
     title: str
