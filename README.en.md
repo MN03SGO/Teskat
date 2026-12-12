@@ -31,8 +31,8 @@ Use it only on systems you own or are explicitly authorized to test.
 Requirements: Linux, Python 3.11 or later, and `pip`. Some checks use system tools when they are available (`ss`, `sshd`, `ufw`, `nft`, `iptables`, `aa-status`, `getenforce`, `auditctl`, `apt`); when one is missing, the check is `unknown`.
 
 ```bash
-git clone https://github.com/MN03SGO/Supa-builday.git
-cd Supa-builday
+git clone https://github.com/MN03SGO/teskat.git
+cd teskat
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .            # usage

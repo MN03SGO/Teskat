@@ -35,11 +35,11 @@ dependencies = ["typer>=0.12,<1", "pydantic>=2,<3", "httpx>=0.27,<1"]
 dev = ["pytest>=8,<10", "ruff>=0.8,<1", "PyYAML>=6,<7"]
 
 [project.urls]
-Homepage = "https://github.com/MN03SGO/Supa-builday"
-Documentation = "https://github.com/MN03SGO/Supa-builday#readme"
-Source = "https://github.com/MN03SGO/Supa-builday"
-Issues = "https://github.com/MN03SGO/Supa-builday/issues"
-Changelog = "https://github.com/MN03SGO/Supa-builday/blob/main/CHANGELOG.md"
+Homepage = "https://github.com/MN03SGO/teskat"
+Documentation = "https://github.com/MN03SGO/teskat#readme"
+Source = "https://github.com/MN03SGO/teskat"
+Issues = "https://github.com/MN03SGO/teskat/issues"
+Changelog = "https://github.com/MN03SGO/teskat/blob/main/CHANGELOG.md"
 
 [project.scripts]
 teskat = "teskat.cli.main:app"

@@ -31,8 +31,8 @@ Todo funciona localmente: no hay cuentas, telemetría ni servicios externos. El 
 Requisitos: Linux, Python 3.11 o superior y `pip`. Algunas comprobaciones usan herramientas del sistema cuando están disponibles (`ss`, `sshd`, `ufw`, `nft`, `iptables`, `aa-status`, `getenforce`, `auditctl`, `apt`); si faltan, la comprobación queda `unknown`.
 
 ```bash
-git clone https://github.com/MN03SGO/Supa-builday.git
-cd Supa-builday
+git clone https://github.com/MN03SGO/teskat.git
+cd teskat
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install -e .            # uso

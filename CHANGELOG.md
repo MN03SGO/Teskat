@@ -6,6 +6,8 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-12
+
 ### Cambiado (incompatible)
 
 - **El proyecto se llama ahora Teskat** (antes CyberMirror). El funcionamiento no cambia, pero sí:
@@ -76,6 +78,7 @@ MVP creado en un evento de desarrollo de 90 minutos.
 - CLI con inspección web básica de una URL y comprobaciones básicas del sistema.
 - Interfaz web con filtros de hallazgos, persistencia en Supabase con RLS y despliegue en Vercel.
 
-[Unreleased]: https://github.com/MN03SGO/Supa-builday/compare/v0.2.0...HEAD
-[0.2.0]: https://github.com/MN03SGO/Supa-builday/compare/v0.1.0...v0.2.0
-[0.1.0]: https://github.com/MN03SGO/Supa-builday/releases/tag/v0.1.0
+[Unreleased]: https://github.com/MN03SGO/teskat/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/MN03SGO/teskat/compare/v0.2.0...v0.3.0
+[0.2.0]: https://github.com/MN03SGO/teskat/compare/v0.1.0...v0.2.0
+[0.1.0]: https://github.com/MN03SGO/teskat/releases/tag/v0.1.0

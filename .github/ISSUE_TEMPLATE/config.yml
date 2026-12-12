@@ -1,5 +1,5 @@
 blank_issues_enabled: false
 contact_links:
   - name: Vulnerabilidad de seguridad en Teskat
-    url: https://github.com/MN03SGO/Supa-builday/security/advisories/new
+    url: https://github.com/MN03SGO/teskat/security/advisories/new
     about: No abras un issue público; usa la divulgación privada descrita en SECURITY.md.
